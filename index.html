@@ -1,0 +1,533 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FitFinder — Event Outfit Genie ✨</title>
+  <style>
+    :root{
+      --bg1:#e8fff7; --bg2:#f6fbff; --ink:#1b2430; --muted:#5a6b7d; --card:#ffffffee;
+      --accent:#10b981; --accent2:#60a5fa; --ok:#46c3a7; --warn:#ffd166; --danger:#ff6b6b;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;color:var(--ink);
+      background: radial-gradient(1200px 800px at 10% -10%, var(--bg1), transparent),
+                  radial-gradient(1000px 600px at 90% 10%, var(--bg2), transparent),
+                  linear-gradient(180deg,#fff,#f2fbff 65%,#fff 100%);
+      min-height:100vh}
+    .wrap{max-width:1100px;margin:0 auto;padding:20px 16px 80px}
+    .appTitle{display:flex;gap:12px;align-items:center;justify-content:center;margin:12px 0 18px}
+    .logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+      box-shadow:0 6px 20px #10b98166;display:grid;place-items:center;color:white;font-weight:800}
+    h1{font-size:clamp(22px,4vw,34px);margin:0}
+    .subtitle{color:var(--muted);font-size:14px;text-align:center;margin-top:6px}
+
+    .grid{display:grid;grid-template-columns:1.1fr 1fr;gap:18px}
+    @media (max-width:980px){.grid{grid-template-columns:1fr}}
+
+    .card{background:var(--card);backdrop-filter:blur(8px);border-radius:18px;padding:16px;box-shadow:0 10px 30px #00000012;border:1px solid #ffffff80}
+    .sectionTitle{font-weight:700;letter-spacing:.3px;margin:4px 0 10px}
+    .chips{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{padding:8px 12px;border-radius:999px;border:1px solid #00000012;cursor:pointer;background:#fff;font-size:13px}
+    .chip[data-active="true"]{background:linear-gradient(135deg,#edfff9,#eef4ff);border-color:#00000010;box-shadow:0 4px 14px #00000010}
+
+    .controls{display:grid;gap:10px}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    label{font-size:13px;color:var(--muted)}
+    select,input[type="text"],input[type="number"],textarea{width:100%;padding:10px 12px;border-radius:12px;border:1px solid #e2e8f0;background:#fff;font-size:14px}
+    textarea{min-height:72px;resize:vertical}
+    .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;border:1px dashed #a7f3d0;color:#065f46;background:#ecfdf5;font-size:12px}
+
+    .btn{appearance:none;border:none;border-radius:14px;padding:12px 16px;font-weight:700;cursor:pointer}
+    .btnPrimary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 12px 30px #10b98166}
+    .btnGhost{background:#fff;border:1px solid #e2e8f0}
+    .btnIcon{display:inline-flex;align-items:center;gap:8px}
+
+    .output{display:grid;gap:10px}
+    .quote{font-size:clamp(16px,2.2vw,20px);line-height:1.55;border-radius:16px;border:1px solid #eee;padding:16px;background:#fff}
+    .meta{display:flex;flex-wrap:wrap;gap:8px;color:#47607d;font-size:12px}
+
+    .toolbar{display:flex;flex-wrap:wrap;gap:10px}
+
+    .stack{display:grid;gap:12px}
+    .favGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    @media (max-width:720px){.favGrid{grid-template-columns:1fr}}
+    .fav{font-size:14px;border:1px solid #eee;background:#fff;border-radius:12px;padding:12px;display:grid;gap:8px}
+
+    .tiny{font-size:11px;color:#6b7280}
+
+    .switch{position:relative;display:inline-block;width:46px;height:26px}
+    .switch input{opacity:0;width:0;height:0}
+    .slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:#e7f7ef;transition:.2s;border-radius:99px}
+    .slider:before{position:absolute;content:"";height:20px;width:20px;left:3px;bottom:3px;background:white;transition:.2s;border-radius:999px;box-shadow:0 2px 6px #0001}
+    .switch input:checked + .slider{background:linear-gradient(135deg,var(--accent),var(--accent2))}
+    .switch input:checked + .slider:before{transform:translateX(20px)}
+
+    .footer{margin-top:24px;text-align:center;color:var(--muted);font-size:12px}
+    .cols-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    @media (max-width:900px){.cols-3{grid-template-columns:1fr}}
+    .list{margin:0;padding-left:18px}
+    .tag{display:inline-block;border:1px solid #e5e7eb;border-radius:999px;padding:4px 8px;margin:2px;background:#fff;font-size:12px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="appTitle">
+      <div class="logo">👗</div>
+      <div>
+        <h1>FitFinder — Event Outfit Genie</h1>
+        <div class="subtitle">Tell me the vibe, weather, and dress code — I’ll style a head‑to‑toe look you can actually wear.</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- LEFT: Controls -->
+      <section class="card stack">
+        <div class="sectionTitle">Pick the event</div>
+        <div class="chips" id="chipBar"></div>
+
+        <div class="controls">
+          <div class="row">
+            <div class="pill">Dress code
+              <select id="dresscode">
+                <option value="auto" selected>Auto (I’ll match the event)</option>
+                <option value="casual">Casual</option>
+                <option value="smart casual">Smart casual</option>
+                <option value="business">Business</option>
+                <option value="cocktail">Cocktail</option>
+                <option value="semi-formal">Semi-formal</option>
+                <option value="black tie">Black tie</option>
+                <option value="theme">Theme/Costume</option>
+              </select>
+            </div>
+            <div class="pill">Style archetype
+              <select id="archetype">
+                <option>classic</option>
+                <option>minimal</option>
+                <option>streetwear</option>
+                <option>edgy</option>
+                <option>sporty</option>
+                <option>boho</option>
+                <option>preppy</option>
+                <option>glam</option>
+              </select>
+            </div>
+            <div class="pill">Expression
+              <select id="expression">
+                <option>androgynous</option>
+                <option>feminine</option>
+                <option>masculine</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="pill">Weather
+              <select id="weather">
+                <option value="mild">Mild (18–24°C)</option>
+                <option value="hot">Hot (25°C+)</option>
+                <option value="cool">Cool (12–17°C)</option>
+                <option value="cold">Cold (≤11°C)</option>
+                <option value="rain">Rainy</option>
+                <option value="wind">Windy</option>
+              </select>
+            </div>
+            <div class="pill">Comfort
+              <select id="comfort">
+                <option>balanced</option>
+                <option>maximum</option>
+                <option>fashion-first</option>
+              </select>
+            </div>
+            <div class="pill">Budget
+              <select id="budget">
+                <option>low</option>
+                <option selected>mid</option>
+                <option>high</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="pill" style="flex:1 1 220px">Prefer colors
+              <input type="text" id="colors" placeholder="e.g., black, neutrals, pastel, red" />
+            </div>
+            <div class="pill" style="flex:1 1 220px">Avoid
+              <input type="text" id="avoid" placeholder="e.g., white, bright prints" />
+            </div>
+          </div>
+
+          <div>
+            <label for="custom">Extras (optional) — theme, cultural notes, body considerations, must‑wear item, etc.</label>
+            <textarea id="custom" placeholder="e.g., ‘Zulu traditional wedding guest’, ‘corporate interview in fintech’, ‘beach party, no heels’"></textarea>
+          </div>
+
+          <div class="row">
+            <button class="btn btnPrimary btnIcon" id="goBtn">✨ Generate outfit</button>
+            <button class="btn btnGhost" id="surpriseBtn" title="Random everything">🎲 Surprise me</button>
+          </div>
+
+          <div class="tiny">Pro tip: set <b>Dress code = Auto</b> then just pick the event. Add custom notes to get tailored accessories or cultural appropriateness.</div>
+        </div>
+      </section>
+
+      <!-- RIGHT: Output -->
+      <section class="card output">
+        <div class="sectionTitle">Your outfit</div>
+        <div class="quote" id="quoteBox">Tap ✨ Generate to get a full look: top/bottom or dress, layers, shoes, accessories, palette & fabrics.
+        </div>
+        <div class="meta" id="meta"></div>
+        <div class="toolbar">
+          <button class="btn btnGhost" id="copyBtn">📋 Copy</button>
+          <button class="btn btnGhost" id="saveBtn">💖 Save</button>
+          <button class="btn btnGhost" id="remixBtn">🔁 Remix</button>
+          <button class="btn btnGhost" id="packBtn">🧳 Pack list</button>
+        </div>
+
+        <div class="sectionTitle" style="margin-top:8px">Saved looks</div>
+        <div class="favGrid" id="favGrid"></div>
+      </section>
+    </div>
+
+    <div class="footer">Local only • No login • Dress with intention ✨</div>
+  </div>
+
+<script>
+  // =============================
+  //  DATA
+  // =============================
+  const EVENTS = [
+    'wedding guest','job interview','date night','club night','beach party','graduation','brunch','office day','networking','gala / black tie','house party','concert / festival','religious service','airport / travel','funeral'
+  ];
+
+  const DEFAULT_DRESSCODE = {
+    'wedding guest':'semi-formal',
+    'job interview':'business',
+    'date night':'smart casual',
+    'club night':'smart casual',
+    'beach party':'casual',
+    'graduation':'semi-formal',
+    'brunch':'smart casual',
+    'office day':'business',
+    'networking':'business',
+    'gala / black tie':'black tie',
+    'house party':'casual',
+    'concert / festival':'casual',
+    'religious service':'smart casual',
+    'airport / travel':'casual',
+    'funeral':'semi-formal'
+  };
+
+  const PIECES = {
+    base: {
+      classic: ['crisp button-up','silky blouse','knit polo','clean tee','structured dress','tailored jumpsuit','midi dress'],
+      minimal: ['mock-neck top','plain tee','slip dress','straight trousers','column skirt','boxy shirt'],
+      streetwear: ['oversized tee','graphic shirt','cargo trousers','relaxed denim','jersey dress','hoodie + skirt'],
+      edgy: ['mesh top','leather look pants','asymmetric skirt','biker jacket base','corset top','sleek catsuit'],
+      sporty: ['ribbed tank','athleisure set','tennis skirt','track pants','zip mock'],
+      boho: ['wrap dress','flowy blouse','wide-leg linen','crochet top','peasant skirt'],
+      preppy: ['oxford shirt','pleated skirt','cardigan set','polo dress','chino'],
+      glam: ['satin cami','sequin top','ruched dress','tailored mini','sparkle knit']
+    },
+    layers: {
+      hot:['no layer','linen overshirt','lightweight kimono','sheer shirt'],
+      mild:['blazer','cardigan','denim jacket','cropped jacket'],
+      cool:['trench coat','wool blazer','knit sweater','suede jacket'],
+      cold:['long coat','puffer','thermal underlayer','cashmere knit'],
+      rain:['light raincoat','trench','utility jacket'],
+      wind:['windbreaker','structured blazer']
+    },
+    bottoms: {
+      classic:['tailored trousers','midi skirt','straight-leg denim'],
+      minimal:['wide-leg trousers','A-line skirt','clean denim'],
+      streetwear:['cargo pants','baggy jeans','parachute pants'],
+      edgy:['leather skirt','coated denim','split-hem pants'],
+      sporty:['track pants','bike shorts (under layer)','tennis skirt'],
+      boho:['flowy maxi skirt','linen pants'],
+      preppy:['pleated skirt','chinos'],
+      glam:['satin midi skirt','tailored shorts (event‑appropriate)']
+    },
+    footwear: {
+      casual:['clean sneakers','loafers','flat sandals'],
+      'smart casual':['loafers','block heels','dressy sandals','ankle boots'],
+      business:['loafers','oxford/derby','low block heels'],'cocktail':['strappy heels','sleek boots','polished loafers'],
+      'semi-formal':['heels (moderate)','sleek loafers','ankle boots'],
+      'black tie':['patent oxford','classic pumps','elevated dress sandal'],
+      theme:['match theme‑friendly footwear']
+    },
+    accessories: {
+      classic:['simple studs','leather belt','minimal watch'],
+      minimal:['studs','thin hoops','sleek belt','micro bag'],
+      streetwear:['chunky chain','cap/beanie','crossbody'],
+      edgy:['statement ring','choker','structured belt'],
+      sporty:['baseball cap','sport watch','mini backpack'],
+      boho:['layered necklaces','woven bag','bracelets'],
+      preppy:['pearl studs','headband','classic watch'],
+      glam:['sparkle earrings','clutch','waist belt']
+    },
+    fabrics: {
+      hot:['linen','cotton poplin','rayon','mesh'],
+      mild:['cotton','viscose','light wool'],
+      cool:['merino','tweed','suede','denim'],
+      cold:['wool','cashmere','faux fur','thick knit'],
+      rain:['water‑resistant nylon','gabardine','coated cotton'],
+      wind:['dense cotton','soft shell']
+    },
+    palettes: {
+      classic:['navy + white','black + cream','charcoal + sky','camel + ivory'],
+      minimal:['monochrome neutrals','charcoal + stone','oat + white'],
+      streetwear:['black + olive','cream + chocolate','grey + cobalt'],
+      edgy:['black + oxblood','charcoal + silver','ink + graphite'],
+      sporty:['white + forest','navy + grey','black + volt accent'],
+      boho:['terracotta + cream','sage + sand','rust + blush'],
+      preppy:['navy + red accent','beige + sky','hunter + white'],
+      glam:['black + gold','champagne + ivory','silver + charcoal']
+    }
+  };
+
+  const TAGS = ['dress to respect the space','fit check = confidence','elevate with tailoring','comfort enables presence','photosafe colors','iron/steam if needed','bag fits essentials'];
+
+  // =============================
+  //  HELPERS
+  // =============================
+  const $ = q => document.querySelector(q);
+  const $$ = q => Array.from(document.querySelectorAll(q));
+  const rand = arr => arr[Math.floor(Math.random() * arr.length)];
+  const sanitize = s => s.replace(/[<>]/g, '');
+
+  function weatherKey(w){
+    if (w==='hot') return 'hot';
+    if (w==='cold') return 'cold';
+    if (w==='cool') return 'cool';
+    if (w==='rain') return 'rain';
+    if (w==='wind') return 'wind';
+    return 'mild';
+  }
+
+  function pickDresscode(event, dc){
+    if (dc && dc !== 'auto') return dc;
+    return DEFAULT_DRESSCODE[event] || 'smart casual';
+  }
+
+  function sentence(list){
+    return list.filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' and $1');
+  }
+
+  // =============================
+  //  UI BUILD
+  // =============================
+  const chipBar = $('#chipBar');
+  EVENTS.forEach(s => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.textContent = s; b.dataset.active = false; b.addEventListener('click', () => {
+      // single-select behaviour
+      $$('#chipBar .chip').forEach(c=>c.dataset.active=false);
+      b.dataset.active = 'true';
+    });
+    chipBar.appendChild(b);
+  });
+
+  // =============================
+  //  CORE GENERATE
+  // =============================
+  function generateOutfit(opts={}){
+    // selections
+    let chosen = $$('#chipBar .chip').find(c=>c.dataset.active==='true');
+    if (!chosen || opts.random){ chosen = {textContent: rand(EVENTS)}; }
+    const event = chosen.textContent;
+
+    const archetype = $('#archetype').value;
+    const expression = $('#expression').value;
+    const dc = pickDresscode(event, $('#dresscode').value);
+    const w = weatherKey($('#weather').value);
+    const comfort = $('#comfort').value;
+    const budget = $('#budget').value;
+
+    const colors = ($('#colors').value || '').toLowerCase();
+    const avoid = ($('#avoid').value || '').toLowerCase();
+    const noteRaw = ($('#custom').value || '').trim();
+    const note = noteRaw ? sanitize(noteRaw) : '';
+
+    // picks
+    const basePiece = rand(PIECES.base[archetype]);
+    const bottom = rand(PIECES.bottoms[archetype]);
+    const layer = rand(PIECES.layers[w]);
+    const shoe = rand(PIECES.footwear[dc] || PIECES.footwear['smart casual']);
+    const acc = rand(PIECES.accessories[archetype]);
+    const fabric = rand(PIECES.fabrics[w]);
+    const palette = rand(PIECES.palettes[archetype]);
+
+    // normalize choices
+    const topOrDress = basePiece.includes('dress') || basePiece.includes('jumpsuit') || basePiece.includes('catsuit')
+      ? basePiece
+      : basePiece + ' + ' + bottom;
+
+    const colorHint = colors ? `Prefer ${colors}.` : '';
+    const avoidHint = avoid ? `Avoid ${avoid}.` : '';
+    const tag = '#' + rand(TAGS).replace(/\s+/g,'');
+
+    // weather tweaks
+    let layerLine = layer;
+    if (layer==='no layer') layerLine = (w==='hot') ? 'no layer (pack light scarf for AC)' : 'no layer';
+
+    // comfort tweaks
+    let comfortLine = '';
+    if (comfort==='maximum') comfortLine = 'Prioritize breathable fits and low‑rise effort: soft waistbands, forgiving silhouettes.';
+    if (comfort==='fashion-first') comfortLine = 'Go sharper tailoring and bolder shapes; break in shoes before the event.';
+
+    // budget tweak
+    const budgetLine = budget==='low' ? 'Mix high‑street staples; tailor cheaply if needed.' : budget==='high' ? 'Opt for premium fabrics and a proper tailor.' : 'Blend mid‑range with one quality hero piece.';
+
+    // expression tweak
+    const exprLine = expression==='feminine' ? 'Lean softer lines and fluid fabrics.' : expression==='masculine' ? 'Emphasize structure and straight cuts.' : 'Keep lines clean and balanced.';
+
+    // dress code guardrails
+    const etiquette = (dc==='black tie') ? 'Keep lengths/formality appropriate; avoid white/cream if it competes with the couple at weddings.'
+                    : (dc==='business') ? 'Err on modesty and polish; press everything.'
+                    : (dc==='cocktail') ? 'Elevate with one sparkle or rich texture.'
+                    : (dc==='semi-formal') ? 'Tailored but not stiff; refined shoes.'
+                    : (dc==='smart casual') ? 'Neat, coordinated, and intentional.'
+                    : 'Relaxed but tidy; fit > logo.';
+
+    // accessories + grooming
+    const accessLine = `${acc}, compact ${event.includes('gala')?'evening':'day'} bag, subtle fragrance.`;
+
+    // assemble
+    const blocks = [
+`• <b>Event:</b> ${event}  |  <b>Dress code:</b> ${dc}  |  <b>Weather:</b> ${$('#weather').value}`,
+`• <b>Main look:</b> ${topOrDress} (${fabric}); ${layerLine}.`,
+`• <b>Footwear:</b> ${shoe}.`,
+`• <b>Accessories:</b> ${accessLine}`,
+`• <b>Palette:</b> ${palette}${colors?` → tilt toward ${colors}`:''}.`,
+`• <b>Guidelines:</b> ${etiquette} ${exprLine} ${comfortLine} ${budgetLine} ${avoidHint}`,
+`${colorHint} ${note ? 'Extra: '+note : ''}`,
+`<span class="tag">${tag}</span>`
+    ];
+
+    const pack = buildPackList(event, w, dc, shoe, layerLine);
+    return { text: blocks.join('
+'), meta:{event,dc,archetype,expression,weather:w,comfort,budget,palette}, pack };
+  }
+
+  function buildPackList(event, w, dc, shoe, layer){
+    const list = [ 'Outfit (top/bottom or dress)','Underlayers','Socks/hosiery','Footwear: '+shoe,'Layer: '+layer,'Bag + wallet/ID','Phone + power bank','Fragrance/deo','Tissues','Mints','Small umbrella' ];
+    if (w==='hot') list.push('SPF / hat');
+    if (w==='rain') list.push('Compact raincoat');
+    if (dc==='black tie') list.push('Formal accessories (cufflinks/statement earrings)');
+    if (event.includes('airport')) list.push('Travel pillow');
+    return list;
+  }
+
+  // =============================
+  //  RENDER
+  // =============================
+  const quoteBox = $('#quoteBox');
+  const metaBox = $('#meta');
+
+  function render(o){
+    quoteBox.innerHTML = o.text.replace(/
+/g,'<br>');
+    metaBox.innerHTML = `<span class="pill">${o.meta.event}</span><span class="pill">${o.meta.dc}</span><span class="pill">${o.meta.weather}</span><span class="pill">${o.meta.archetype}</span><span class="pill">${o.meta.expression}</span>`;
+    // store last pack list for the pack button
+    window.__lastPack = o.pack;
+  }
+
+  // =============================
+  //  FAVORITES
+  // =============================
+  const FKEY = 'fitfinder.favs.v1';
+  const favGrid = $('#favGrid');
+
+  function loadFavs(){ try{ return JSON.parse(localStorage.getItem(FKEY)||'[]'); }catch{ return []; } }
+  function saveFavs(list){ localStorage.setItem(FKEY, JSON.stringify(list.slice(0,50))); }
+
+  function escapeHTML(s){ return s.replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;"," >":"&gt;",""":"&quot;","'":"&#39;"}[m])); }
+
+  function renderFavs(){
+    const favs = loadFavs();
+    favGrid.innerHTML = '';
+    if (favs.length===0){ favGrid.innerHTML = '<div class="tiny">No saved looks yet. Generate and hit Save 💖</div>'; return; }
+    favs.forEach((t,i)=>{
+      const d = document.createElement('div');
+      d.className='fav';
+      d.innerHTML = `<div>${t.html}</div><div class="row"><button class="btn btnGhost" data-i="${i}">Copy</button><button class="btn btnGhost" data-del="${i}">Delete</button></div>`;
+      favGrid.appendChild(d);
+    });
+    favGrid.querySelectorAll('button[data-i]').forEach(b=>b.onclick=async()=>{
+      try{ await navigator.clipboard.writeText(loadFavs()[+b.dataset.i].plain); toast('Copied ✔'); }catch{}
+    });
+    favGrid.querySelectorAll('button[data-del]').forEach(b=>b.onclick=()=>{
+      const list = loadFavs(); list.splice(+b.dataset.del,1); saveFavs(list); renderFavs();
+    });
+  }
+
+  function asPlainText(){
+    const tmp = document.createElement('div'); tmp.innerHTML = quoteBox.innerHTML; return tmp.textContent || tmp.innerText || '';
+  }
+
+  // =============================
+  //  TOAST
+  // =============================
+  function toast(msg){
+    const el = document.createElement('div');
+    el.textContent = msg; el.style.cssText = `position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 14px;border-radius:999px;box-shadow:0 8px 20px #0006;z-index:9999;font-size:13px`;
+    document.body.appendChild(el); setTimeout(()=>el.remove(),1400);
+  }
+
+  // =============================
+  //  WIRE UP
+  // =============================
+  $('#goBtn').addEventListener('click',()=>{ render(generateOutfit()); });
+  $('#surpriseBtn').addEventListener('click',()=>{
+    // randomize controls
+    $('#archetype').selectedIndex = Math.floor(Math.random()*8);
+    $('#expression').selectedIndex = Math.floor(Math.random()*3);
+    $('#dresscode').selectedIndex = Math.floor(Math.random()*($('#dresscode').options.length));
+    $('#weather').selectedIndex = Math.floor(Math.random()*6);
+    $('#comfort').selectedIndex = Math.floor(Math.random()*3);
+    $('#budget').selectedIndex = Math.floor(Math.random()*3);
+    $$('#chipBar .chip').forEach(c=>c.dataset.active=false);
+    const pick = rand($$('#chipBar .chip'));
+    if (pick) pick.dataset.active='true';
+    render(generateOutfit({random:true}));
+  });
+  $('#remixBtn').addEventListener('click',()=>{ render(generateOutfit()); });
+  $('#copyBtn').addEventListener('click',async()=>{
+    try{ await navigator.clipboard.writeText(asPlainText()); toast('Copied ✔'); }
+    catch{ toast('Copy failed'); }
+  });
+  $('#saveBtn').addEventListener('click',()=>{
+    const html = quoteBox.innerHTML.trim(); if(!html) return;
+    const plain = asPlainText();
+    const list = loadFavs(); if(!list.find(x=>x.plain===plain)){ list.unshift({html,plain}); saveFavs(list); renderFavs(); toast('Saved 💖'); }
+  });
+  $('#packBtn').addEventListener('click',()=>{
+    const pack = window.__lastPack || [];
+    if (!pack.length){ toast('Generate an outfit first'); return; }
+    const dlg = document.createElement('div');
+    dlg.innerHTML = `<div style="position:fixed;inset:0;background:#0008;display:grid;place-items:center;z-index:9999">
+      <div class="card" style="max-width:520px;width:92%">
+        <div class="sectionTitle">Pack list</div>
+        <ul class="list">${pack.map(i=>`<li>${i}</li>`).join('')}</ul>
+        <div class="row" style="margin-top:10px;justify-content:flex-end">
+          <button class="btn btnGhost" id="packCopy">Copy</button>
+          <button class="btn btnPrimary" id="packClose">Close</button>
+        </div>
+      </div>
+    </div>`;
+    document.body.appendChild(dlg);
+    dlg.querySelector('#packClose').onclick=()=>dlg.remove();
+    dlg.querySelector('#packCopy').onclick=async()=>{
+      try{ await navigator.clipboard.writeText(pack.map(x=>`• ${x}`).join('
+')); toast('Copied ✔'); }catch{}
+    };
+  });
+
+  // Initial render
+  renderFavs();
+  // starter
+  const starterChip = $$('#chipBar .chip')[0]; if (starterChip) starterChip.dataset.active='true';
+  (function(){ const o = generateOutfit({random:true}); render(o); })();
+</script>
+</body>
+</html>
