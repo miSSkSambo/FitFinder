@@ -1,42 +1,79 @@
-# FitFinder — Event Outfit Genie ✨
+# 👗 FitFinder — Event Outfit Genie ✨
+Instant outfit inspiration for any event — stylish, smart, and local.
 
-Single-file, offline web app that generates event-appropriate outfits based on **event**, **dress code**, **style archetype**, **weather**, **comfort**, **budget**, and more.
+## 🎯 Purpose
 
-## 🚀 Quick start
+FitFinder is a lightweight, AI-inspired web app that helps users instantly generate complete outfit ideas for any event.
+It curates suggestions for tops, bottoms or dresses, layers, footwear, accessories, and color palettes based on:
 
-1. Download this repo and open `index.html` in any browser — no build step, no dependencies.
-2. Click an **event**, set options, and hit **✨ Generate outfit**.
+- Event type (e.g., wedding, interview, brunch, festival)
+- Dress code and style archetype
+- Gender expression (feminine, masculine, androgynous)
+- Weather and comfort preference
+- Budget and custom notes (e.g., cultural or themed events)
 
-## 🧩 Features
-- Event chips (wedding, interview, club night, etc.) with **auto dress-code** defaults.
-- Controls for **archetype, expression, weather, comfort, budget, colors, avoid list**.
-- Output includes **main look, fabrics, layers by weather, footwear, accessories, palette, etiquette**.
-- **Favorites** (saved in localStorage), **Copy**, **Remix**, **Pack list** modal.
+Everything runs locally in the browser, with no login or data collection required — just pure, personal styling inspiration.
 
-## 📦 Deploy (GitHub Pages)
+---
 
-```bash
-# create repo locally
-git init
-git add .
-git commit -m "feat: initial FitFinder release"
+## ✨ Features
 
-# create GitHub repo (replace YOUR-USER)
-git branch -M main
-git remote add origin https://github.com/YOUR-USER/fitfinder-event-outfit-genie.git
-git push -u origin main
+- 🧠 **Smart Outfit Generator** — instantly builds full looks tailored to event, mood, and environment.
+- 🌦️ **Weather-Aware Styling** — suggests layers and fabrics based on temperature and conditions.
+- 🎨 **Color & Fabric Guidance** — pairs complementary palettes and fabric textures for realism.
+- 💬 **Custom Notes** — refine suggestions for cultural or thematic events (e.g., “Zulu traditional wedding”).
+- 💾 **Offline Favorites** — save your best looks locally, remix them anytime.
+- 🧳 **Pack List Generator** — auto-creates a travel-ready checklist for the selected outfit.
+- 🎲 **Surprise Me Mode** — randomizes all settings for fun discovery.
+- 🔁 **Remix Feature** — generate style variations instantly.
+- 📋 **Copy & Share Ready** — one-click copy for posting or sharing with friends.
+
+---
+
+## 🛠️ Languages & Technologies Used
+
+| Layer | Tools / Languages |
+|-------|-------------------|
+| **Frontend Structure** | HTML5 |
+| **Styling & Layout** | CSS3 (Flexbox, Grid, custom variables) |
+| **Logic / Interactivity** | Vanilla JavaScript (ES6) |
+| **Storage** | LocalStorage API |
+| **Frameworks** | None — fully standalone for speed and portability |
+| **Deployment Ready For** | GitHub Pages / Netlify / Vercel |
+
+---
+
+## 🚀 Usage
+
+1. Open the `index.html` file directly in your browser — no setup required.
+2. Select your event and preferences (style, dress code, weather, etc.).
+3. Click ✨ Generate Outfit to view your personalized look.
+4. Save your favorite combinations or generate a **Pack List** for trips.
+
+---
+
+## 📂 Project Structure
+
+```
+fitfinder-event-outfit-genie/
+│
+├── index.html        # Main application (all-in-one)
+├── README.md         # Project documentation
+├── LICENSE           # MIT License (© 2025 Katlego Sambo)
+└── .gitignore        # Standard ignore rules
 ```
 
-Then enable **Settings → Pages → Deploy from branch: `main` / `/ (root)`**.
-Your site will be live at `https://YOUR-USER.github.io/fitfinder-event-outfit-genie/`.
+---
 
-## 🧪 Development tips
-- Keep everything in `index.html` for speed at hackathons.
-- If you break something, open DevTools Console to see errors.
-- Fork ideas: add *Wardrobe inventory*, *Retail finder*, *Theme presets*, *Moodboard*, *Capsule generator*.
+## 🧑‍🎨 Author
 
-## 📄 License
-MIT — see `LICENSE`.
+**Katlego Sambo**  
+Designer & Developer  
+✨ Building tools that make confidence wearable.
 
-## 👤 Author
-Katlego Sambo
+---
+
+## ⚖️ License
+
+This project is licensed under the **MIT License**.  
+Copyright © 2025 **Katlego Sambo**
